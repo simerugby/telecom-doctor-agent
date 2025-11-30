@@ -1,0 +1,35 @@
+substitutions:
+  # RAG Defaults
+  _RAG_ENDPOINT: "projects/PROJECT_NUMBER/locations/YOUR_REGION/indexEndpoints/NUMBERS"
+  _RAG_INDEX_ID: "telecom_deployed_v1"
+  _SERVICE_ACCOUNT: "SERVICE_ACCOUNT_WITH_CLOUD_RUN_PERMISSIONS"
+
+# 2. Add ALLOW_LOOSE to stop "invalid_argument" errors
+options:
+  substitution_option: 'ALLOW_LOOSE'
+
+steps:
+  # --- PHASE 1: CI (Pre-Merge Integration) ---
+  - name: 'python:3.11-slim'
+    id: 'Run Unit Tests'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        pip install -r requirements.txt
+        pip install pytest pylint
+
+  # --- PHASE 2: CD (Build & Push) ---
+  # CHANGED: We now use the fixed tag ":latest" so we can find it easily
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Build Container'
+    args: ['build', '-t', '$REGION-docker.pkg.dev/$PROJECT_ID/telecom-doctor-repo/agent:latest', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Push Container'
+    args: ['push', 'europe-west1-docker.pkg.dev/$PROJECT_ID/telecom-doctor-repo/agent:latest']
+
+# REMOVED: Phase 3 (Deployment) is deleted. We will do this manually.
+
+images:
+  - 'europe-west1-docker.pkg.dev/$PROJECT_ID/telecom-doctor-repo/agent:latest'

@@ -1,0 +1,9 @@
+google-cloud-aiplatform>=1.38.0
+google-generativeai>=0.3.0
+opentelemetry-api
+opentelemetry-sdk
+numpy
+pydantic
+flask==3.0.0
+gunicorn==21.2.0
+opentelemetry-exporter-gcp-trace
